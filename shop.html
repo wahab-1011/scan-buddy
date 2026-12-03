@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan Buddy</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      text-align: center;
+      padding: 40px 15px;
+    }
+    .card {
+      background: white;
+      max-width: 400px;
+      margin: auto;
+      padding: 30px 20px;
+      border-radius: 16px;
+    }
+    h1 { color: #222; }
+    .link {
+      display: block;
+      background: #171717;
+      color: white;
+      text-decoration: none;
+      padding: 15px;
+      margin: 12px 0;
+      border-radius: 8px;
+    }
+    #message { color: #666; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1 id="shopName">Scan Buddy</h1>
+    <p id="message">Loading shop details...</p>
+    <div id="links"></div>
+  </div>
+
+  <script type="module">
+    import { supabase } from './supabase.js';
+
+    const shopCode = new URLSearchParams(
+      window.location.search
+    ).get('id');
+
+    const message = document.getElementById('message');
+    const links = document.getElementById('links');
+
+    async function loadShop() {
+      if (!shopCode) {
+        message.textContent = 'Shop ID missing.';
+        return;
+      }
+
+      const { data, error } = await supabase.rpc(
+        'get_public_shop',
+        { p_shop_code: shopCode }
+      );
+
+      if (error) {
+        message.textContent = 'Unable to load shop details.';
+        console.error(error);
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        message.textContent = 'Shop not found.';
+        return;
+      }
+
+      const shop = data[0];
+
+      document.getElementById('shopName').textContent =
+        shop.shop_name;
+
+      message.textContent = 'Connect with us';
+
+      const buttons = [
+        ['WhatsApp', shop.whatsapp_url],
+        ['Instagram', shop.instagram_url],
+        ['Google Reviews', shop.google_review_url],
+        ['Website', shop.website_url]
+      ];
+
+      buttons.forEach(([name, url]) => {
+        if (url) {
+          const a = document.createElement('a');
+          a.className = 'link';
+          a.textContent = name;
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          links.appendChild(a);
+        }
+      });
+    }
+
+    loadShop();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Shop - Scan Buddy</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6f9;padding:25px}
+.container{max-width:600px;margin:30px auto;background:white;padding:25px;border-radius:12px}
+h2{margin-top:0}
+label{display:block;margin-top:15px;font-weight:bold}
+input{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:7px}
+button{margin-top:20px;padding:12px 18px;border:0;border-radius:7px;background:#111827;color:white;cursor:pointer}
+#status{margin-top:15px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Edit Shop</h2>
+
+<label>Select Shop</label>
+<select id="shopSelect" style="width:100%;padding:12px;margin-top:7px">
+<option value="">Loading shops...</option>
+</select>
+
+<form id="editForm">
+<label>Shop Name</label>
+<input id="shop_name" required>
+
+<label>Owner Name</label>
+<input id="owner_name">
+
+<label>Phone</label>
+<input id="phone">
+
+<label>WhatsApp URL</label>
+<input id="whatsapp_url">
+
+<label>Instagram URL</label>
+<input id="instagram_url">
+
+<label>Google Review URL</label>
+<input id="google_review_url">
+
+<label>Website URL</label>
+<input id="website_url">
+
+<button type="submit">Save Changes</button>
+</form>
+<p id="status"></p>
+</div>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const select = document.getElementById('shopSelect');
+const form = document.getElementById('editForm');
+const status = document.getElementById('status');
+
+let currentShopId = null;
+
+async function checkAdmin() {
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (!session) {
+    window.location.href = 'admin.html';
+    return false;
+  }
+
+  const { data } = await supabase
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (!data) {
+    await supabase.auth.signOut();
+    window.location.href = 'admin.html';
+    return false;
+  }
+  return true;
+}
+
+async function loadShops() {
+  const { data, error } = await supabase
+    .from('shops')
+    .select('id, shop_code, shop_name')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    status.textContent = error.message;
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select a shop</option>';
+
+  data.forEach(shop => {
+    const option = document.createElement('option');
+    option.value = shop.id;
+    option.textContent = `${shop.shop_code} - ${shop.shop_name}`;
+    select.appendChild(option);
+  });
+}
+
+select.addEventListener('change', async () => {
+  currentShopId = select.value;
+  if (!currentShopId) {
+    form.reset();
+    return;
+  }
+
+  status.textContent = 'Loading shop details...';
+
+  const { data, error } = await supabase
+    .from('shops')
+    .select('*')
+    .eq('id', currentShopId)
+    .single();
+
+  if (error) {
+    status.textContent = error.message;
+    return;
+  }
+
+  document.getElementById('shop_name').value = data.shop_name || '';
+  document.getElementById('owner_name').value = data.owner_name || '';
+  document.getElementById('phone').value = data.phone || '';
+  document.getElementById('whatsapp_url').value = data.whatsapp_url || '';
+  document.getElementById('instagram_url').value = data.instagram_url || '';
+  document.getElementById('google_review_url').value = data.google_review_url || '';
+  document.getElementById('website_url').value = data.website_url || '';
+
+  status.textContent = '';
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!currentShopId) {
+    status.textContent = 'Please select a shop first.';
+    return;
+  }
+
+  status.textContent = 'Saving...';
+
+  const updates = {
+    shop_name: document.getElementById('shop_name').value.trim(),
+    owner_name: document.getElementById('owner_name').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    whatsapp_url: document.getElementById('whatsapp_url').value.trim(),
+    instagram_url: document.getElementById('instagram_url').value.trim(),
+    google_review_url: document.getElementById('google_review_url').value.trim(),
+    website_url: document.getElementById('website_url').value.trim()
+  };
+
+  const { error } = await supabase
+    .from('shops')
+    .update(updates)
+    .eq('id', currentShopId);
+
+  if (error) {
+    status.textContent = 'Error: ' + error.message;
+    return;
+  }
+
+  status.textContent = 'Shop updated successfully!';
+  await loadShops();
+  select.value = currentShopId;
+});
+
+if (await checkAdmin()) {
+  await loadShops();
+}
+</script>
+</body>
+</html>

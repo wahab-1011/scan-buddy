@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scan Buddy - Add New Shop</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f4f6fb;
+  color: #172033;
+  padding: 25px 15px;
+}
+
+.container {
+  max-width: 650px;
+  margin: 20px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px #00000008;
+}
+
+.logo {
+  color: #2563eb;
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+h2 { margin-bottom: 8px; }
+
+.subtitle {
+  color: #64748b;
+  margin-bottom: 25px;
+  font-size: 14px;
+}
+
+label {
+  display: block;
+  margin: 17px 0 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dbe1ea;
+  border-radius: 7px;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus { border-color: #2563eb; }
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+#message {
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="logo">Scan Buddy.</div>
+
+  <a href="dashboard.html" class="back">← Back to Dashboard</a>
+
+  <h2>Add New Shop</h2>
+  <p class="subtitle">Enter your customer's business details.</p>
+
+  <form id="shopForm">
+
+    <label>Shop / Business Name *</label>
+    <input type="text" id="shopName" placeholder="Example: ABC Cafe" required>
+
+    <label>Owner Name</label>
+    <input type="text" id="ownerName" placeholder="Enter owner name">
+
+    <label>Phone Number</label>
+    <input type="tel" id="phone" placeholder="Enter phone number">
+
+    <label>WhatsApp Link</label>
+    <input type="url" id="whatsapp" placeholder="https://wa.me/91XXXXXXXXXX">
+
+    <label>Instagram Link</label>
+    <input type="url" id="instagram" placeholder="https://instagram.com/username">
+
+    <label>Google Review Link</label>
+    <input type="url" id="googleReview" placeholder="Paste Google Review link">
+
+    <label>Website Link</label>
+    <input type="url" id="website" placeholder="https://example.com">
+
+    <button type="submit" id="saveButton">Save Shop Details</button>
+
+  </form>
+
+  <div id="message"></div>
+</div>
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const form = document.getElementById("shopForm");
+const message = document.getElementById("message");
+const button = document.getElementById("saveButton");
+
+async function checkAdmin() {
+  const { data: sessionData, error } =
+    await supabase.auth.getSession();
+
+  if (error || !sessionData.session) {
+    window.location.href = "admin.html";
+    return false;
+  }
+
+  const user = sessionData.session.user;
+
+  const { data: admin, error: adminError } = await supabase
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) {
+    await supabase.auth.signOut();
+    window.location.href = "admin.html";
+    return false;
+  }
+
+  return true;
+}
+
+const isAdmin = await checkAdmin();
+
+if (isAdmin) {
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    button.disabled = true;
+    message.style.color = "#64748b";
+    message.innerText = "Saving shop details...";
+
+    const shop = {
+      shop_name: document.getElementById("shopName").value.trim(),
+      owner_name: document.getElementById("ownerName").value.trim() || null,
+      phone: document.getElementById("phone").value.trim() || null,
+      whatsapp_url: document.getElementById("whatsapp").value.trim() || null,
+      instagram_url: document.getElementById("instagram").value.trim() || null,
+      google_review_url: document.getElementById("googleReview").value.trim() || null,
+      website_url: document.getElementById("website").value.trim() || null
+    };
+
+    try {
+      const { data, error } = await supabase
+        .from("shops")
+        .insert(shop)
+        .select("shop_code, shop_name")
+        .single();
+
+      if (error) throw error;
+
+      message.style.color = "#15803d";
+      message.innerHTML =
+        "Shop successfully saved!<br>Shop Name: " +
+        data.shop_name +
+        "<br>Shop ID: <strong>" +
+        data.shop_code +
+        "</strong>";
+
+      form.reset();
+
+    } catch (error) {
+      message.style.color = "#dc2626";
+      message.innerText = "Error: " + error.message;
+    }
+
+    button.disabled = false;
+  });
+}
+</script>
+
+</body>
+</html>

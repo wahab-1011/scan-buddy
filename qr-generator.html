@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Generator - Scan Buddy</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6f9;padding:25px}
+.container{max-width:600px;margin:30px auto;background:white;padding:25px;border-radius:12px;text-align:center}
+h2{margin-top:0}
+select{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;margin:15px 0}
+button{padding:12px 20px;background:#111827;color:white;border:0;border-radius:7px;cursor:pointer;margin:8px}
+#qrcode{margin:25px auto;display:flex;justify-content:center}
+#qrcode img{max-width:250px}
+#status{margin-top:15px;color:#333}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Scan Buddy QR Generator</h2>
+<p>Select a shop to generate its unique QR code.</p>
+
+<select id="shopSelect">
+<option value="">Loading shops...</option>
+</select>
+
+<div id="qrcode"></div>
+
+<p id="shopInfo"></p>
+
+<button id="downloadBtn" style="display:none">
+Download QR Code
+</button>
+
+<p id="status"></p>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const shopSelect = document.getElementById('shopSelect');
+const qrDiv = document.getElementById('qrcode');
+const shopInfo = document.getElementById('shopInfo');
+const status = document.getElementById('status');
+const downloadBtn = document.getElementById('downloadBtn');
+
+let selectedShop = null;
+
+// Change this to your final hosted website URL later.
+const WEBSITE_URL = window.location.origin;
+
+async function checkAdmin() {
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (!session) {
+    window.location.href = 'admin.html';
+    return false;
+  }
+
+  const { data } = await supabase
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (!data) {
+    await supabase.auth.signOut();
+    window.location.href = 'admin.html';
+    return false;
+  }
+
+  return true;
+}
+
+async function loadShops() {
+  const { data, error } = await supabase
+    .from('shops')
+    .select('id, shop_code, shop_name')
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    status.textContent = error.message;
+    return;
+  }
+
+  shopSelect.innerHTML = '<option value="">Select a shop</option>';
+
+  data.forEach(shop => {
+    const option = document.createElement('option');
+    option.value = shop.id;
+    option.textContent = shop.shop_code + ' - ' + shop.shop_name;
+    shopSelect.appendChild(option);
+  });
+}
+
+shopSelect.addEventListener('change', async () => {
+  const shopId = shopSelect.value;
+
+  qrDiv.innerHTML = '';
+  shopInfo.textContent = '';
+  downloadBtn.style.display = 'none';
+  selectedShop = null;
+
+  if (!shopId) return;
+
+  status.textContent = 'Generating QR...';
+
+  const { data, error } = await supabase
+    .from('shops')
+    .select('shop_code, shop_name, is_active')
+    .eq('id', shopId)
+    .single();
+
+  if (error) {
+    status.textContent = error.message;
+    return;
+  }
+
+  if (!data.is_active) {
+    status.textContent = 'This shop is inactive. Activate it before generating QR.';
+    return;
+  }
+
+  if (typeof QRCode === 'undefined') {
+    status.textContent = 'QR library load nahi hui. Internet check karo.';
+    return;
+  }
+
+  selectedShop = data;
+
+  const customerURL =
+    WEBSITE_URL + '/shop.html?id=' + encodeURIComponent(data.shop_code);
+
+  new QRCode(qrDiv, {
+    text: customerURL,
+    width: 250,
+    height: 250,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  shopInfo.textContent =
+    data.shop_name + ' | ' + data.shop_code;
+
+  status.textContent = 'QR generated successfully!';
+  downloadBtn.style.display = 'inline-block';
+});
+
+downloadBtn.addEventListener('click', () => {
+  const qrImage = qrDiv.querySelector('img');
+  const qrCanvas = qrDiv.querySelector('canvas');
+
+  let imageURL = '';
+
+  if (qrImage && qrImage.src) {
+    imageURL = qrImage.src;
+  } else if (qrCanvas) {
+    imageURL = qrCanvas.toDataURL('image/png');
+  }
+
+  if (!imageURL) {
+    status.textContent = 'QR image not ready. Please try again.';
+    return;
+  }
+
+  const link = document.createElement('a');
+  link.href = imageURL;
+  link.download = selectedShop.shop_code + '-QR.png';
+  link.click();
+});
+
+if (await checkAdmin()) {
+  await loadShops();
+}
+</script>
+
+</body>
+</html>
