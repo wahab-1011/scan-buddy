@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan Buddy | Smart QR Solutions</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f5f7fb;
+      color: #172033;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 8%;
+      background: white;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    .hero {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 6vw, 58px);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: #2563eb;
+    }
+
+    .hero p {
+      max-width: 550px;
+      color: #64748b;
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .hero button {
+      margin-top: 30px;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .features {
+      padding: 50px 8%;
+      text-align: center;
+    }
+
+    .features h2 {
+      margin-bottom: 30px;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      max-width: 300px;
+      margin: 10px auto;
+      box-shadow: 0 4px 18px #00000008;
+    }
+
+    footer {
+      padding: 25px;
+      text-align: center;
+      color: #64748b;
+      background: white;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">Scan Buddy.</div>
+  </header>
+
+  <section class="hero">
+    <h1>One Scan.<br><span>Many Connections.</span></h1>
+
+    <p>
+      Connect your customers with your business.
+      Share Instagram, WhatsApp, Google Reviews
+      and more through one simple QR code.
+    </p>
+
+    <button onclick="showMessage()">
+      Explore Scan Buddy
+    </button>
+  </section>
+
+  <section class="features">
+    <h2>Everything in One Scan</h2>
+
+    <div class="feature-card">
+      <h3>Smart QR Cards</h3>
+      <p>One QR code for all your business links.</p>
+    </div>
+
+    <div class="feature-card">
+      <h3>Easy Updates</h3>
+      <p>Update your links without reprinting the QR card.</p>
+    </div>
+
+    <div class="feature-card">
+      <h3>Simple Connection</h3>
+      <p>Let customers find your business easily.</p>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 Scan Buddy. All rights reserved.
+  </footer>
+
+  <script>
+    function showMessage() {
+      alert("Welcome to Scan Buddy!");
+    }
+  </script>
+
+</body>
+</html>
