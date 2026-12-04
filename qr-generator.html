@@ -4,30 +4,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QR Generator - Scan Buddy</title>
+<title>Shop QR Generator - Scan Buddy</title>
 
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f4f6f9;padding:25px}
-.container{max-width:600px;margin:30px auto;background:white;padding:25px;border-radius:12px;text-align:center}
-h2{margin-top:0}
-select{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;margin:15px 0}
-button{padding:12px 20px;background:#111827;color:white;border:0;border-radius:7px;cursor:pointer;margin:8px}
-#qrcode{margin:25px auto;display:flex;justify-content:center}
-#qrcode img{max-width:250px}
-#status{margin-top:15px;color:#333}
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f9;
+  padding: 25px;
+}
+
+.container {
+  max-width: 600px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+button {
+  padding: 12px 20px;
+  background: #111827;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 8px;
+}
+
+#qrcode {
+  margin: 25px auto;
+  display: flex;
+  justify-content: center;
+}
+
+#qrcode img {
+  max-width: 250px;
+}
+
+#status {
+  margin-top: 15px;
+  color: #333;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 15px;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    margin: 12px auto;
+    padding: 20px 15px;
+  }
+
+  button {
+    min-height: 48px;
+    font-size: 16px;
+    width: 100%;
+    margin: 8px 0;
+  }
+
+  #qrcode img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <h2>Scan Buddy QR Generator</h2>
-<p>Select a shop to generate its unique QR code.</p>
-
-<select id="shopSelect">
-<option value="">Loading shops...</option>
-</select>
+<p>Shop QR Code</p>
 
 <div id="qrcode"></div>
 
@@ -37,7 +104,11 @@ button{padding:12px 20px;background:#111827;color:white;border:0;border-radius:7
 Download QR Code
 </button>
 
-<p id="status"></p>
+<p id="status">Loading shop...</p>
+
+<a href="customers.html" class="back-link">
+← Back to Customers
+</a>
 
 </div>
 
@@ -46,7 +117,6 @@ Download QR Code
 <script type="module">
 import { supabase } from './supabase.js';
 
-const shopSelect = document.getElementById('shopSelect');
 const qrDiv = document.getElementById('qrcode');
 const shopInfo = document.getElementById('shopInfo');
 const status = document.getElementById('status');
@@ -54,8 +124,11 @@ const downloadBtn = document.getElementById('downloadBtn');
 
 let selectedShop = null;
 
-// Change this to your final hosted website URL later.
 const WEBSITE_URL = window.location.origin;
+
+// Shop ID URL se milegi
+const params = new URLSearchParams(window.location.search);
+const shopCode = params.get('id');
 
 async function checkAdmin() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -80,47 +153,23 @@ async function checkAdmin() {
   return true;
 }
 
-async function loadShops() {
-  const { data, error } = await supabase
-    .from('shops')
-    .select('id, shop_code, shop_name')
-    .order('created_at', { ascending: true });
+async function generateShopQR() {
 
-  if (error) {
-    status.textContent = error.message;
+  if (!shopCode) {
+    status.textContent = 'Shop ID missing. Please open QR from Customers page.';
     return;
   }
 
-  shopSelect.innerHTML = '<option value="">Select a shop</option>';
-
-  data.forEach(shop => {
-    const option = document.createElement('option');
-    option.value = shop.id;
-    option.textContent = shop.shop_code + ' - ' + shop.shop_name;
-    shopSelect.appendChild(option);
-  });
-}
-
-shopSelect.addEventListener('change', async () => {
-  const shopId = shopSelect.value;
-
-  qrDiv.innerHTML = '';
-  shopInfo.textContent = '';
-  downloadBtn.style.display = 'none';
-  selectedShop = null;
-
-  if (!shopId) return;
-
-  status.textContent = 'Generating QR...';
+  status.textContent = 'Loading shop...';
 
   const { data, error } = await supabase
     .from('shops')
     .select('shop_code, shop_name, is_active')
-    .eq('id', shopId)
+    .eq('shop_code', shopCode)
     .single();
 
-  if (error) {
-    status.textContent = error.message;
+  if (error || !data) {
+    status.textContent = 'Shop not found.';
     return;
   }
 
@@ -139,6 +188,8 @@ shopSelect.addEventListener('change', async () => {
   const customerURL =
     WEBSITE_URL + '/shop.html?id=' + encodeURIComponent(data.shop_code);
 
+  qrDiv.innerHTML = '';
+
   new QRCode(qrDiv, {
     text: customerURL,
     width: 250,
@@ -150,10 +201,14 @@ shopSelect.addEventListener('change', async () => {
     data.shop_name + ' | ' + data.shop_code;
 
   status.textContent = 'QR generated successfully!';
+
   downloadBtn.style.display = 'inline-block';
-});
+}
 
 downloadBtn.addEventListener('click', () => {
+
+  if (!selectedShop) return;
+
   const qrImage = qrDiv.querySelector('img');
   const qrCanvas = qrDiv.querySelector('canvas');
 
@@ -177,8 +232,9 @@ downloadBtn.addEventListener('click', () => {
 });
 
 if (await checkAdmin()) {
-  await loadShops();
+  await generateShopQR();
 }
+
 </script>
 
 </body>

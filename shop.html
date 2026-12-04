@@ -4,40 +4,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#EAF0F6">
   <title>Scan Buddy</title>
+
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
-      background: #f5f6fa;
-      text-align: center;
-      padding: 40px 15px;
+      background: #EAF0F6;
+      color: #183B5B;
+      min-height: 100vh;
+      padding: 35px 16px;
     }
-    .card {
-      background: white;
-      max-width: 400px;
+
+    .container {
+      max-width: 420px;
       margin: auto;
-      padding: 30px 20px;
-      border-radius: 16px;
     }
-    h1 { color: #222; }
-    .link {
-      display: block;
-      background: #171717;
+
+    .card {
+      background: #EAF0F6;
+      padding: 22px;
+      border-radius: 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #D5DFE9;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: #183B5B;
       color: white;
-      text-decoration: none;
-      padding: 15px;
-      margin: 12px 0;
-      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      font-size: 19px;
     }
-    #message { color: #666; }
+
+    .header-label {
+      font-size: 10px;
+      font-weight: bold;
+      color: #71869A;
+      letter-spacing: 1px;
+    }
+
+    .shop-section {
+      text-align: center;
+      padding: 38px 10px 30px;
+    }
+
+    .shop-icon {
+      width: 72px;
+      height: 72px;
+      background: #D6E2EE;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 17px;
+      font-size: 32px;
+    }
+
+    h1 {
+      font-size: 27px;
+      font-weight: 700;
+      color: #183B5B;
+      margin-bottom: 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .tagline {
+      font-size: 11px;
+      color: #71869A;
+      letter-spacing: 1.2px;
+      font-weight: 600;
+      margin-bottom: 9px;
+    }
+
+    #message {
+      font-size: 13px;
+      color: #71869A;
+    }
+
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #FFFFFF;
+      color: #183B5B;
+      text-decoration: none;
+      padding: 15px 16px;
+      border: 1px solid #D9E2EB;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .link:hover {
+      background: #F7FAFD;
+      transform: translateY(-1px);
+    }
+
+    .link-icon {
+      width: 38px;
+      height: 38px;
+      background: #EDF3F8;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .link-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .link-label {
+      flex: 1;
+    }
+
+    .arrow {
+      color: #71869A;
+      font-size: 19px;
+      font-weight: normal;
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 30px;
+    }
+
+    .footer-small {
+      font-size: 9px;
+      color: #71869A;
+      letter-spacing: 1.5px;
+      margin-bottom: 5px;
+    }
+
+    .footer-brand {
+      font-size: 13px;
+      font-weight: 800;
+      color: #315E86;
+      letter-spacing: 0.7px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+    }
   </style>
 </head>
+
 <body>
 
-  <div class="card">
-    <h1 id="shopName">Scan Buddy</h1>
-    <p id="message">Loading shop details...</p>
-    <div id="links"></div>
+  <div class="container">
+    <div class="card">
+
+      <div class="header">
+        <div class="brand">
+          <div class="brand-icon">⌗</div>
+          <span>SCAN BUDDY</span>
+        </div>
+        <div class="header-label">CONNECT</div>
+      </div>
+
+      <div class="shop-section">
+        <div class="shop-icon">
+  <svg viewBox="0 0 24 24" width="34" height="34"
+       fill="none" stroke="#183B5B"
+       stroke-width="1.7" stroke-linecap="round"
+       stroke-linejoin="round">
+    <path d="M3 10L5 4h14l2 6"/>
+    <path d="M4 10v10h16V10"/>
+    <path d="M9 20v-6h6v6"/>
+    <path d="M3 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 2-2"/>
+  </svg>
+</div>
+
+        <h1 id="shopName">Scan Buddy</h1>
+
+        <p class="tagline">CONNECT WITH US</p>
+
+        <p id="message">Loading shop details...</p>
+      </div>
+
+      <div class="links" id="links"></div>
+
+      <div class="footer">
+        <p class="footer-small">POWERED BY</p>
+        <p class="footer-brand">SCAN BUDDY</p>
+      </div>
+
+    </div>
   </div>
 
   <script type="module">
@@ -50,6 +243,45 @@
     const message = document.getElementById('message');
     const links = document.getElementById('links');
 
+    const icons = {
+      whatsapp: `
+        <svg viewBox="0 0 24 24" fill="#25D366">
+          <path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.17-1.32A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.08-1.12l-.29-.17-3.06.78.82-2.98-.19-.31A8 8 0 1 1 12 20zm4.39-5.98c-.24-.12-1.43-.71-1.65-.79-.22-.08-.38-.12-.54.12-.16.24-.62.79-.76.95-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.21-1.43-1.35-1.67-.14-.24-.01-.37.11-.49.11-.1.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.31-.74-1.79-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2.01s.86 2.33.98 2.49c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.4 1.37.51.58.18 1.11.15 1.53.09.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/>
+        </svg>
+      `,
+
+      instagram: `
+        <svg viewBox="0 0 24 24" fill="none" stroke="#D9468F" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="#D9468F" stroke="none"/>
+        </svg>
+      `,
+
+      google: `
+        <svg viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M21.35 12.2c0-.65-.06-1.28-.17-1.88H12v3.56h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.84-1.69 2.91-4.17 2.91-7.07z"/>
+          <path fill="#34A853" d="M12 21.75c2.63 0 4.84-.87 6.45-2.36l-3.14-2.45c-.87.58-1.98.93-3.31.93-2.55 0-4.71-1.72-5.49-4.04H3.27v2.53A9.75 9.75 0 0 0 12 21.75z"/>
+          <path fill="#FBBC05" d="M6.51 13.83A5.85 5.85 0 0 1 6.2 12c0-.64.11-1.26.31-1.83V7.64H3.27A9.75 9.75 0 0 0 2.25 12c0 1.57.38 3.06 1.02 4.36l3.24-2.53z"/>
+          <path fill="#EA4335" d="M12 6.13c1.43 0 2.71.49 3.72 1.47l2.79-2.79A9.34 9.34 0 0 0 12 2.25a9.75 9.75 0 0 0-8.73 5.39l3.24 2.53C7.29 7.85 9.45 6.13 12 6.13z"/>
+        </svg>
+      `,
+
+      website: `
+        <svg viewBox="0 0 24 24" fill="none" stroke="#315E86" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+        </svg>
+      `
+    };
+function isSafeUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
     async function loadShop() {
       if (!shopCode) {
         message.textContent = 'Shop ID missing.';
@@ -80,23 +312,34 @@
       message.textContent = 'Connect with us';
 
       const buttons = [
-        ['WhatsApp', shop.whatsapp_url],
-        ['Instagram', shop.instagram_url],
-        ['Google Reviews', shop.google_review_url],
-        ['Website', shop.website_url]
+        ['WhatsApp', shop.whatsapp_url, 'whatsapp'],
+        ['Instagram', shop.instagram_url, 'instagram'],
+        ['Rate us on Google', shop.google_review_url, 'google'],
+        ['Visit our Website', shop.website_url, 'website']
       ];
 
-      buttons.forEach(([name, url]) => {
-        if (url) {
+      buttons.forEach(([name, url, icon]) => {
+        if (isSafeUrl(url)) {
           const a = document.createElement('a');
+
           a.className = 'link';
-          a.textContent = name;
           a.href = url;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
+
+          a.innerHTML = `
+            <span class="link-icon">${icons[icon]}</span>
+            <span class="link-label">${name}</span>
+            <span class="arrow">↗</span>
+          `;
+
           links.appendChild(a);
         }
       });
+
+      if (!links.children.length) {
+        message.textContent = 'No links available yet.';
+      }
     }
 
     loadShop();

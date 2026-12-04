@@ -46,36 +46,59 @@ header {
 
 h1 {
   margin-bottom: 8px;
+  font-size: 28px;
 }
 
 .subtitle {
   color: #64748b;
   margin-bottom: 25px;
+  font-size: 14px;
+  line-height: 1.5;
 }
+
+/* DESKTOP TABLE */
 
 .table-box {
   background: white;
   border-radius: 12px;
   padding: 20px;
   overflow-x: auto;
+  box-shadow: 0 4px 20px #00000008;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 650px;
+  min-width: 1100px;
 }
 
 th, td {
   text-align: left;
   padding: 15px 12px;
   border-bottom: 1px solid #e5e7eb;
-  font-size: 14px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 th {
   color: #64748b;
   background: #f8fafc;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+td {
+  color: #334155;
+}
+
+tr:hover td {
+  background: #fafbff;
+}
+
+.shop-code {
+  color: #2563eb;
+  font-weight: bold;
 }
 
 .status {
@@ -95,14 +118,204 @@ th {
   color: #dc2626;
 }
 
+.view-link {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.view-link:hover {
+  text-decoration: underline;
+}
+
+.no-link {
+  color: #94a3b8;
+}
+
+.action-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.action-btn {
+  display: inline-block;
+  padding: 8px 13px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.edit-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.qr-btn {
+  background: #172033;
+  color: white;
+}
+
+.action-btn:hover {
+  opacity: 0.85;
+}
+
 #message {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* MOBILE CARDS */
+
+.mobile-cards {
+  display: none;
+}
+
+.shop-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.card-heading h2 {
+  font-size: 18px;
+  color: #172033;
+  overflow-wrap: anywhere;
+}
+
+.card-code {
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 17px;
+}
+
+.card-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+}
+
+.detail-label {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.detail-value {
+  color: #334155;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.card-links {
+  margin-top: 16px;
+}
+
+.card-links-title {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.link-list a,
+.link-list span {
+  font-size: 12px;
+  text-decoration: none;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.link-list .no-link {
+  color: #94a3b8;
+  background: #f1f5f9;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin-top: 20px;
+}
+
+.card-actions a {
+  text-align: center;
+  padding: 13px 10px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.card-actions .edit-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.card-actions .qr-btn {
+  background: #172033;
+  color: white;
+}
+
+.empty-message {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
   color: #64748b;
 }
 
-@media(max-width: 500px) {
-  .container { padding: 25px 5%; }
-  header { padding: 18px 5%; }
+@media(max-width: 700px) {
+  header {
+    padding: 17px 5%;
+  }
+
+  .logo {
+    font-size: 23px;
+  }
+
+  .container {
+    padding: 27px 5%;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .table-box {
+    display: none;
+  }
+
+  .mobile-cards {
+    display: block;
+  }
 }
 </style>
 </head>
@@ -117,9 +330,14 @@ th {
 <div class="container">
 
   <h1>Our Customers</h1>
-  <p class="subtitle">Manage all your registered shops.</p>
+  <p class="subtitle">
+    Manage your registered shops and their business links.
+  </p>
+
+  <!-- DESKTOP TABLE -->
 
   <div class="table-box">
+
     <table>
       <thead>
         <tr>
@@ -127,19 +345,31 @@ th {
           <th>Shop Name</th>
           <th>Owner Name</th>
           <th>Phone</th>
+          <th>WhatsApp</th>
+          <th>Instagram</th>
+          <th>Google Review</th>
+          <th>Website</th>
           <th>Status</th>
+          <th>Action</th>
         </tr>
       </thead>
 
       <tbody id="customerList">
         <tr>
-          <td colspan="5">Loading customers...</td>
+          <td colspan="10">Loading customers...</td>
         </tr>
       </tbody>
     </table>
 
-    <p id="message"></p>
   </div>
+
+  <!-- MOBILE CARDS -->
+
+  <div class="mobile-cards" id="mobileCards">
+    <div class="empty-message">Loading customers...</div>
+  </div>
+
+  <p id="message"></p>
 
 </div>
 
@@ -147,7 +377,132 @@ th {
 import { supabase } from "./supabase.js";
 
 const list = document.getElementById("customerList");
+const mobileCards = document.getElementById("mobileCards");
 const message = document.getElementById("message");
+
+function createLinkCell(url) {
+  const cell = document.createElement("td");
+
+  if (url && /^https?:\/\//i.test(url)) {
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = "Open";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "view-link";
+    cell.appendChild(link);
+  } else {
+    const empty = document.createElement("span");
+    empty.textContent = "—";
+    empty.className = "no-link";
+    cell.appendChild(empty);
+  }
+
+  return cell;
+}
+
+function createDetail(label, value) {
+  const row = document.createElement("div");
+  row.className = "card-details";
+
+  const title = document.createElement("span");
+  title.className = "detail-label";
+  title.textContent = label;
+
+  const content = document.createElement("span");
+  content.className = "detail-value";
+  content.textContent = value || "-";
+
+  row.appendChild(title);
+  row.appendChild(content);
+
+  return row;
+}
+
+function createMobileLink(name, url) {
+  const item = document.createElement(url ? "a" : "span");
+
+  item.textContent = name;
+
+  if (url && /^https?:\/\//i.test(url)) {
+    item.href = url;
+    item.target = "_blank";
+    item.rel = "noopener noreferrer";
+  } else {
+    item.className = "no-link";
+  }
+
+  return item;
+}
+
+function createMobileCard(shop) {
+  const card = document.createElement("div");
+  card.className = "shop-card";
+
+  const heading = document.createElement("div");
+  heading.className = "card-heading";
+
+  const name = document.createElement("h2");
+  name.textContent = shop.shop_name || "-";
+
+  const status = document.createElement("span");
+  status.className = shop.is_active
+    ? "status active"
+    : "status inactive";
+  status.textContent = shop.is_active ? "Active" : "Inactive";
+
+  heading.appendChild(name);
+  heading.appendChild(status);
+  card.appendChild(heading);
+
+  const code = document.createElement("p");
+  code.className = "card-code";
+  code.textContent = shop.shop_code || "-";
+  card.appendChild(code);
+
+  card.appendChild(createDetail("Owner Name", shop.owner_name));
+  card.appendChild(createDetail("Phone", shop.phone));
+
+  const linksSection = document.createElement("div");
+  linksSection.className = "card-links";
+
+  const linksTitle = document.createElement("p");
+  linksTitle.className = "card-links-title";
+  linksTitle.textContent = "Business Links";
+
+  const links = document.createElement("div");
+  links.className = "link-list";
+
+  links.appendChild(createMobileLink("WhatsApp", shop.whatsapp_url));
+  links.appendChild(createMobileLink("Instagram", shop.instagram_url));
+  links.appendChild(createMobileLink("Google Review", shop.google_review_url));
+  links.appendChild(createMobileLink("Website", shop.website_url));
+
+  linksSection.appendChild(linksTitle);
+  linksSection.appendChild(links);
+  card.appendChild(linksSection);
+
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+
+  const editButton = document.createElement("a");
+  editButton.textContent = "Edit";
+  editButton.href =
+    "edit-shop.html?id=" + encodeURIComponent(shop.shop_code);
+  editButton.className = "edit-btn";
+
+  const qrButton = document.createElement("a");
+  qrButton.textContent = "QR";
+  qrButton.href =
+    "qr-generator.html?id=" + encodeURIComponent(shop.shop_code);
+  qrButton.className = "qr-btn";
+
+  actions.appendChild(editButton);
+  actions.appendChild(qrButton);
+  card.appendChild(actions);
+
+  return card;
+}
 
 async function loadCustomers() {
   try {
@@ -175,33 +530,62 @@ async function loadCustomers() {
 
     const { data: shops, error } = await supabase
       .from("shops")
-      .select("shop_code, shop_name, owner_name, phone, is_active")
+      .select(`
+        shop_code,
+        shop_name,
+        owner_name,
+        phone,
+        whatsapp_url,
+        instagram_url,
+        google_review_url,
+        website_url,
+        is_active
+      `)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
 
     list.innerHTML = "";
+    mobileCards.innerHTML = "";
 
     if (!shops || shops.length === 0) {
-      list.innerHTML = '<tr><td colspan="5">No customers found.</td></tr>';
+      list.innerHTML =
+        '<tr><td colspan="10">No customers found.</td></tr>';
+
+      mobileCards.innerHTML =
+        '<div class="empty-message">No customers found.</div>';
+
+      message.textContent = "";
       return;
     }
 
     shops.forEach(shop => {
+
+      // DESKTOP TABLE ROW
+
       const row = document.createElement("tr");
 
-      const values = [
-        shop.shop_code,
-        shop.shop_name,
-        shop.owner_name || "-",
-        shop.phone || "-"
-      ];
+      const codeCell = document.createElement("td");
+      codeCell.textContent = shop.shop_code || "-";
+      codeCell.className = "shop-code";
+      row.appendChild(codeCell);
 
-      values.forEach(value => {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.appendChild(cell);
-      });
+      const nameCell = document.createElement("td");
+      nameCell.textContent = shop.shop_name || "-";
+      row.appendChild(nameCell);
+
+      const ownerCell = document.createElement("td");
+      ownerCell.textContent = shop.owner_name || "-";
+      row.appendChild(ownerCell);
+
+      const phoneCell = document.createElement("td");
+      phoneCell.textContent = shop.phone || "-";
+      row.appendChild(phoneCell);
+
+      row.appendChild(createLinkCell(shop.whatsapp_url));
+      row.appendChild(createLinkCell(shop.instagram_url));
+      row.appendChild(createLinkCell(shop.google_review_url));
+      row.appendChild(createLinkCell(shop.website_url));
 
       const statusCell = document.createElement("td");
       const status = document.createElement("span");
@@ -215,13 +599,41 @@ async function loadCustomers() {
       statusCell.appendChild(status);
       row.appendChild(statusCell);
 
+      const actionCell = document.createElement("td");
+      actionCell.className = "action-cell";
+
+      const editButton = document.createElement("a");
+      editButton.textContent = "Edit";
+      editButton.href =
+        "edit-shop.html?id=" + encodeURIComponent(shop.shop_code);
+      editButton.className = "action-btn edit-btn";
+
+      const qrButton = document.createElement("a");
+      qrButton.textContent = "QR";
+      qrButton.href =
+        "qr-generator.html?id=" + encodeURIComponent(shop.shop_code);
+      qrButton.className = "action-btn qr-btn";
+
+      actionCell.appendChild(editButton);
+      actionCell.appendChild(qrButton);
+      row.appendChild(actionCell);
+
       list.appendChild(row);
+
+      // MOBILE SHOP CARD
+
+      mobileCards.appendChild(createMobileCard(shop));
     });
 
     message.textContent = "Total customers: " + shops.length;
 
   } catch (error) {
-    list.innerHTML = "";
+    list.innerHTML =
+      '<tr><td colspan="10">Unable to load customers.</td></tr>';
+
+    mobileCards.innerHTML =
+      '<div class="empty-message">Unable to load customers.</div>';
+
     message.style.color = "#dc2626";
     message.textContent = "Error: " + error.message;
   }

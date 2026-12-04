@@ -5,27 +5,100 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edit Shop - Scan Buddy</title>
+
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f4f6f9;padding:25px}
-.container{max-width:600px;margin:30px auto;background:white;padding:25px;border-radius:12px}
-h2{margin-top:0}
-label{display:block;margin-top:15px;font-weight:bold}
-input{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:7px}
-button{margin-top:20px;padding:12px 18px;border:0;border-radius:7px;background:#111827;color:white;cursor:pointer}
-#status{margin-top:15px}
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f9;
+  padding: 25px;
+}
+
+.container {
+  max-width: 600px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+}
+
+button {
+  margin-top: 20px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+#status {
+  margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    margin: 12px auto;
+    padding: 20px;
+  }
+
+  input, button {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  button {
+    width: 100%;
+  }
+}
 </style>
 </head>
-<body>
-<div class="container">
-<h2>Edit Shop</h2>
 
-<label>Select Shop</label>
-<select id="shopSelect" style="width:100%;padding:12px;margin-top:7px">
-<option value="">Loading shops...</option>
-</select>
+<body>
+
+<div class="container">
+
+<a href="customers.html" class="back">← Back to Customers</a>
+
+<h2>Edit Shop Details</h2>
+
+<p id="shopCode"></p>
 
 <form id="editForm">
+
 <label>Shop Name</label>
 <input id="shop_name" required>
 
@@ -48,66 +121,54 @@ button{margin-top:20px;padding:12px 18px;border:0;border-radius:7px;background:#
 <input id="website_url">
 
 <button type="submit">Save Changes</button>
+
 </form>
+
 <p id="status"></p>
+
 </div>
 
 <script type="module">
 import { supabase } from './supabase.js';
 
-const select = document.getElementById('shopSelect');
 const form = document.getElementById('editForm');
 const status = document.getElementById('status');
+const shopCodeElement = document.getElementById('shopCode');
+
+const params = new URLSearchParams(window.location.search);
+const shopCode = params.get('id');
 
 let currentShopId = null;
 
 async function checkAdmin() {
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session }, error } =
+    await supabase.auth.getSession();
 
-  if (!session) {
+  if (error || !session) {
     window.location.href = 'admin.html';
     return false;
   }
 
-  const { data } = await supabase
+  const { data: admin, error: adminError } = await supabase
     .from('admin_users')
     .select('user_id')
     .eq('user_id', session.user.id)
     .maybeSingle();
 
-  if (!data) {
+  if (adminError || !admin) {
     await supabase.auth.signOut();
     window.location.href = 'admin.html';
     return false;
   }
+
   return true;
 }
 
-async function loadShops() {
-  const { data, error } = await supabase
-    .from('shops')
-    .select('id, shop_code, shop_name')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    status.textContent = error.message;
-    return;
-  }
-
-  select.innerHTML = '<option value="">Select a shop</option>';
-
-  data.forEach(shop => {
-    const option = document.createElement('option');
-    option.value = shop.id;
-    option.textContent = `${shop.shop_code} - ${shop.shop_name}`;
-    select.appendChild(option);
-  });
-}
-
-select.addEventListener('change', async () => {
-  currentShopId = select.value;
-  if (!currentShopId) {
-    form.reset();
+async function loadShop() {
+  if (!shopCode) {
+    form.style.display = 'none';
+    status.textContent =
+      'Shop ID missing. Please open Edit from Customers page.';
     return;
   }
 
@@ -116,13 +177,18 @@ select.addEventListener('change', async () => {
   const { data, error } = await supabase
     .from('shops')
     .select('*')
-    .eq('id', currentShopId)
+    .eq('shop_code', shopCode)
     .single();
 
-  if (error) {
-    status.textContent = error.message;
+  if (error || !data) {
+    form.style.display = 'none';
+    status.textContent = 'Shop not found.';
     return;
   }
+
+  currentShopId = data.id;
+
+  shopCodeElement.textContent = 'Shop ID: ' + data.shop_code;
 
   document.getElementById('shop_name').value = data.shop_name || '';
   document.getElementById('owner_name').value = data.owner_name || '';
@@ -133,15 +199,12 @@ select.addEventListener('change', async () => {
   document.getElementById('website_url').value = data.website_url || '';
 
   status.textContent = '';
-});
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  if (!currentShopId) {
-    status.textContent = 'Please select a shop first.';
-    return;
-  }
+  if (!currentShopId) return;
 
   status.textContent = 'Saving...';
 
@@ -166,13 +229,12 @@ form.addEventListener('submit', async (e) => {
   }
 
   status.textContent = 'Shop updated successfully!';
-  await loadShops();
-  select.value = currentShopId;
 });
 
 if (await checkAdmin()) {
-  await loadShops();
+  await loadShop();
 }
 </script>
+
 </body>
 </html>

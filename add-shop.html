@@ -91,10 +91,85 @@ button:disabled {
   font-size: 14px;
   line-height: 1.6;
 }
+
+#qrSection {
+  display: none;
+  margin-top: 25px;
+  padding: 25px 15px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+#qrSection h3 {
+  margin-bottom: 8px;
+}
+
+#qrSection p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+#qrCode {
+  display: flex;
+  justify-content: center;
+  margin: 15px auto;
+  padding: 12px;
+  background: white;
+  width: fit-content;
+  border-radius: 8px;
+}
+
+#qrCode img,
+#qrCode canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+#qrUrl {
+  font-size: 12px;
+  word-break: break-all;
+  color: #475569;
+  margin-top: 12px;
+}
+
+.download {
+  background: #15803d;
+  margin-top: 15px;
+}
+
+/* Mobile Responsive CSS */
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    margin: 10px auto;
+    padding: 20px 16px;
+  }
+
+  input, button {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  #qrSection {
+    padding: 20px 10px;
+  }
+
+  #qrCode {
+    max-width: 100%;
+  }
+}
+
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
   <div class="logo">Scan Buddy.</div>
@@ -132,7 +207,26 @@ button:disabled {
   </form>
 
   <div id="message"></div>
+
+  <div id="qrSection">
+    <h3>Shop Successfully Added!</h3>
+    <p>Your shop's QR code is ready.</p>
+
+    <div id="qrCode"></div>
+
+    <strong id="qrShopName"></strong>
+    <p id="qrShopCode"></p>
+
+    <div id="qrUrl"></div>
+
+    <button type="button" class="download" id="downloadButton">
+      Download QR Code
+    </button>
+  </div>
+
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script type="module">
 import { supabase } from "./supabase.js";
@@ -140,6 +234,11 @@ import { supabase } from "./supabase.js";
 const form = document.getElementById("shopForm");
 const message = document.getElementById("message");
 const button = document.getElementById("saveButton");
+const qrSection = document.getElementById("qrSection");
+const qrCode = document.getElementById("qrCode");
+const downloadButton = document.getElementById("downloadButton");
+
+let currentQRUrl = "";
 
 async function checkAdmin() {
   const { data: sessionData, error } =
@@ -170,10 +269,12 @@ async function checkAdmin() {
 const isAdmin = await checkAdmin();
 
 if (isAdmin) {
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     button.disabled = true;
+    qrSection.style.display = "none";
     message.style.color = "#64748b";
     message.innerText = "Saving shop details...";
 
@@ -196,13 +297,33 @@ if (isAdmin) {
 
       if (error) throw error;
 
+      currentQRUrl = new URL(
+        "shop.html?id=" + encodeURIComponent(data.shop_code),
+        window.location.href
+      ).href;
+
+      qrCode.innerHTML = "";
+
+      new QRCode(qrCode, {
+        text: currentQRUrl,
+        width: 250,
+        height: 250,
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      document.getElementById("qrShopName").innerText =
+        data.shop_name;
+
+      document.getElementById("qrShopCode").innerText =
+        "Shop ID: " + data.shop_code;
+
+      document.getElementById("qrUrl").innerText =
+        currentQRUrl;
+
       message.style.color = "#15803d";
-      message.innerHTML =
-        "Shop successfully saved!<br>Shop Name: " +
-        data.shop_name +
-        "<br>Shop ID: <strong>" +
-        data.shop_code +
-        "</strong>";
+      message.innerText = "Shop successfully saved! Your QR is ready.";
+
+      qrSection.style.display = "block";
 
       form.reset();
 
@@ -213,6 +334,33 @@ if (isAdmin) {
 
     button.disabled = false;
   });
+
+  downloadButton.addEventListener("click", () => {
+    const canvas = qrCode.querySelector("canvas");
+    const image = qrCode.querySelector("img");
+
+    let downloadUrl = "";
+
+    if (canvas) {
+      downloadUrl = canvas.toDataURL("image/png");
+    } else if (image) {
+      downloadUrl = image.src;
+    }
+
+    if (!downloadUrl) {
+      alert("QR code is not ready yet.");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download =
+      document.getElementById("qrShopCode").innerText.replace("Shop ID: ", "") +
+      "-QR.png";
+
+    link.click();
+  });
+
 }
 </script>
 
